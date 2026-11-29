@@ -3,6 +3,10 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  processing:
+    uses: ./.github/workflows/node-test.yml
+    with:
+      test-file: tests/wait-for-ios-build.test.mjs
   archive:
     runs-on: ubuntu-latest
     steps:

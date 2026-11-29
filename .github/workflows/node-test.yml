@@ -1,0 +1,22 @@
+name: Node test file
+on:
+  workflow_call:
+    inputs:
+      test-file:
+        description: Repository-relative path to a Node.js test file
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run test file
+        env:
+          TEST_FILE: ${{ inputs.test-file }}
+        run: node --test "./$TEST_FILE"

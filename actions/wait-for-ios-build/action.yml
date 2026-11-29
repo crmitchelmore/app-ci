@@ -1,0 +1,18 @@
+name: Wait for a valid iOS build
+description: Read App Store Connect processing results for the exact iOS upload and return its distributable build ID.
+inputs:
+  app-id:
+    description: Numeric App Store Connect app ID
+    required: true
+  version:
+    description: Archived CFBundleShortVersionString
+    required: true
+  build:
+    description: Archived CFBundleVersion
+    required: true
+outputs:
+  build_id:
+    description: App Store Connect build ID of the processed upload
+runs:
+  using: node24
+  main: wait.mjs
