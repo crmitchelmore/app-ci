@@ -1,0 +1,17 @@
+name: Verify archived iOS SDK
+description: Check the device SDK recorded by Xcode in the archived application.
+inputs:
+  archive:
+    description: Path to the built iOS xcarchive
+    required: true
+  minimum-major:
+    description: Minimum accepted iOS SDK major version
+    default: '27'
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ARCHIVE_PATH: ${{ inputs.archive }}
+        MINIMUM_MAJOR: ${{ inputs.minimum-major }}
+      run: python3 "$GITHUB_ACTION_PATH/verify.py" "$ARCHIVE_PATH" "$MINIMUM_MAJOR"

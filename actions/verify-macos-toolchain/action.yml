@@ -1,0 +1,17 @@
+name: Verify macOS toolchain
+description: Check the runner OS, CPU architecture and availability of Xcode and Git.
+inputs:
+  architecture:
+    description: Expected output of uname -m
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        EXPECTED_ARCH: ${{ inputs.architecture }}
+      run: |
+        test "$RUNNER_OS" = macOS
+        test "$(uname -m)" = "$EXPECTED_ARCH"
+        xcodebuild -version
+        git --version
