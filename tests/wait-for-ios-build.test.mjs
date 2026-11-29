@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { inspectUpload, uploadURL, waitForBuild } from '../actions/wait-for-ios-build/wait.mjs';
+import { inspectUpload, resolveApp, uploadURL, waitForBuild } from '../actions/wait-for-ios-build/wait.mjs';
 
 const target = { app: '123', version: '1.2.3', build: '47' };
 function document(state = 'COMPLETE', processingState = 'VALID') {
@@ -63,4 +63,18 @@ test('fails closed on permission errors, rejected uploads and timeout', async ()
       request: async () => reply, attempts: 1, report() {},
     }), message);
   }
+});
+
+test('resolves exactly one matching bundle and refuses incomplete identity evidence', async () => {
+  const row = (id, bundleId) => ({ id, type: 'apps', attributes: { bundleId } });
+  const match = row('123', 'example.app');
+  const other = row('456', 'example.app.alpha');
+  const response = data => async () => ({ ok: true, json: async () => data });
+  const resolve = data => resolveApp('', 'example.app', () => 'example', response(data));
+  assert.equal(await resolve({ data: [other, match] }), '123');
+  for (const data of [{ data: [other] }, { data: [match, match] }, { data: [match], links: { next: 'more' } }]) {
+    await assert.rejects(resolve(data), /one exact/);
+  }
+  await assert.rejects(resolveApp('123', 'example.app'), /exactly one/);
+  await assert.rejects(resolveApp('', ''), /exactly one/);
 });
