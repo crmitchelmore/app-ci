@@ -9,7 +9,7 @@ Reusable GitHub Actions for application repositories. Pin consumers to a reviewe
 | `.github/workflows/node-test.yml` | `test-file` | Run a repository-owned Node test file with read-only checkout on hosted Ubuntu. |
 | `actions/verify-macos-toolchain` | `architecture` (e.g. `arm64`) | Verify macOS, the requested architecture, Xcode and Git on the current runner. No checkout required. |
 | `actions/bun-ci` | None | After checkout, install from the frozen Bun lockfile, lint, test and build. |
-| `.github/workflows/rust-ci.yml` | None | Run Cargo tests and Clippy on hosted Linux with a locked dependency graph. |
+| `.github/workflows/rust-ci.yml` | Optional `apt-packages` | Run Cargo tests and Clippy on hosted Linux with a locked dependency graph. |
 | `.github/workflows/npm-ci.yml` | `node-version` | On hosted Ubuntu, install from the root lockfile, build, then run lint and tests when the package defines them. Needs only contents read permission. |
 
 The SDK check reads the toolchain stamp produced by the build. Deployment targets, signing entitlements, embedded component checks and App Store Connect processing remain the responsibility of the release pipeline.

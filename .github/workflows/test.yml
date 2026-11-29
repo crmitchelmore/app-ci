@@ -1,5 +1,8 @@
 name: Test shared CI
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -7,6 +10,15 @@ jobs:
     uses: ./.github/workflows/node-test.yml
     with:
       test-file: tests/wait-for-ios-build.test.mjs
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./actions/verify-macos-toolchain
+        with:
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x86_64' }}
   archive:
     runs-on: ubuntu-latest
     steps:

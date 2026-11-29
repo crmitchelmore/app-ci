@@ -1,6 +1,11 @@
 name: Rust project checks
 on:
   workflow_call:
+    inputs:
+      apt-packages:
+        description: Optional space-separated Ubuntu build dependency names
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -11,5 +16,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install project build dependencies
+        if: inputs.apt-packages != ''
+        env:
+          APT_PACKAGES: ${{ inputs.apt-packages }}
+        run: |
+          read -r -a packages <<< "$APT_PACKAGES"
+          for package in "${packages[@]}"; do
+            [[ "$package" =~ ^[a-z0-9][a-z0-9.+-]*$ ]] || exit 1
+          done
+          sudo apt-get update -qq
+          sudo apt-get install --no-install-recommends -y -- "${packages[@]}"
       - run: cargo test --locked --all-targets
       - run: cargo clippy --locked --all-targets --all-features -- -D warnings
