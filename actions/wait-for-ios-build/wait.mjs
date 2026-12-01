@@ -43,7 +43,7 @@ export function inspectUpload(document, { version, build }) {
   return { state: 'VALID', id: result.id, warnings: codes(warnings) };
 }
 
-function tokenProvider({ ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY, ASC_KEY_PATH }) {
+export function tokenProvider({ ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY, ASC_KEY_PATH }) {
   const privateKey = ASC_PRIVATE_KEY || (ASC_KEY_PATH && readFileSync(ASC_KEY_PATH));
   if (!ASC_KEY_ID || !ASC_ISSUER_ID || !privateKey) throw Error('Missing App Store Connect credentials');
   const key = createPrivateKey(privateKey);

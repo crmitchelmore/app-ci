@@ -6,6 +6,10 @@ on:
 permissions:
   contents: read
 jobs:
+  review:
+    uses: ./.github/workflows/node-test.yml
+    with:
+      test-file: tests/app-store-review-gate.test.mjs
   processing:
     uses: ./.github/workflows/node-test.yml
     with:
