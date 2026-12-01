@@ -1,0 +1,24 @@
+name: App Store review candidate gate
+description: Read Apple's version state and exact attached build before submission or to verify review progress.
+inputs:
+  app-id:
+    description: Numeric App Store Connect app ID
+    required: true
+  platform:
+    description: App Store platform (IOS for watch-only containers)
+    required: true
+  version:
+    description: Approved marketing version
+    required: true
+  build:
+    description: Approved CFBundleVersion
+    required: true
+  require:
+    description: preflight, submitted or approved
+    required: true
+outputs:
+  stage:
+    description: editable, submitted, approved or released
+runs:
+  using: node24
+  main: review.mjs
