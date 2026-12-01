@@ -11,9 +11,10 @@ const stages = new Map([
   ['READY_FOR_DISTRIBUTION', 'released'], ['READY_FOR_SALE', 'released'],
 ]);
 const historical = new Set(['REPLACED_WITH_NEW_VERSION', 'DEVELOPER_REMOVED_FROM_SALE', 'REMOVED_FROM_SALE']);
+const rejected = new Set(['REJECTED', 'METADATA_REJECTED', 'DEVELOPER_REJECTED', 'INVALID_BINARY']);
 const number = /^\d+(?:\.\d+){0,2}$/;
 
-export async function reviewGate({ app, platform, version, build, require: requirement }, get) {
+export async function reviewGate({ app, platform, version, build, require: requirement, recoverDraft = false }, get) {
   if (!/^\d+$/.test(app) || !['IOS', 'MAC_OS', 'TV_OS', 'VISION_OS'].includes(platform) ||
       !number.test(version) || !number.test(build) || !['preflight', 'submitted', 'approved'].includes(requirement)) {
     throw Error('Expected an app ID, platform, numeric version and build, and a review gate requirement');
@@ -40,13 +41,27 @@ export async function reviewGate({ app, platform, version, build, require: requi
   const matches = versions.filter(row => row.version === version);
   if (matches.length > 1) throw Error(`Ambiguous ${platform} ${version} records`);
   const target = matches[0], stage = target && stages.get(target.state);
-  if (target && !stage) throw Error(`${platform} ${version}: ${target.state}; reconcile in App Store Connect before retrying`);
+  const canRecover = recoverDraft === true && requirement === 'preflight';
+  if (target && !stage && !(canRecover && rejected.has(target.state))) {
+    throw Error(`${platform} ${version}: ${target.state}; reconcile in App Store Connect before retrying`);
+  }
 
-  if (!target || stage === 'editable') {
+  if (!target || stage === 'editable' || rejected.has(target.state)) {
     if (requirement !== 'preflight') throw Error(`${platform} ${version} (${build}): ${target?.state ?? 'no version'}; no submission verified`);
-    const other = versions.find(row => row !== target && stages.get(row.state) !== 'released' && !historical.has(row.state));
-    if (other) throw Error(`${platform} ${version} (${build}) blocked by ${other.version}: ${other.state}; leave that version in place`);
-    return { stage: 'editable', state: target?.state ?? 'NO_VERSION' };
+    const others = versions.filter(row => row !== target && stages.get(row.state) !== 'released' && !historical.has(row.state));
+    const other = others[0];
+    if (other && !(canRecover && !target && others.length === 1 &&
+        (other.state === 'PREPARE_FOR_SUBMISSION' || rejected.has(other.state)))) {
+      throw Error(`${platform} ${version} (${build}) blocked by ${other.version}: ${other.state}; leave that version in place`);
+    }
+    const draft = target ?? other;
+    if (draft && rejected.has(draft.state)) {
+      const old = (await get(new URL(`/v1/appStoreVersions/${draft.id}/build`, origin))).data;
+      if (old?.type !== 'builds' || !old.id || !number.test(old.attributes?.version) || old.attributes.version === build) {
+        throw Error(`${draft.version}: ${draft.state}; cannot verify a different corrected build`);
+      }
+    }
+    return { stage: 'editable', state: draft?.state ?? 'NO_VERSION' };
   }
   const attached = (await get(new URL(`/v1/appStoreVersions/${target.id}/build`, origin))).data;
   if (attached?.type !== 'builds' || attached.attributes?.version !== build || !attached.id) {
@@ -62,7 +77,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const env = process.env, token = tokenProvider(env);
     const target = { app: env['INPUT_APP-ID'], platform: env.INPUT_PLATFORM, version: env.INPUT_VERSION,
-      build: env.INPUT_BUILD, require: env.INPUT_REQUIRE };
+      build: env.INPUT_BUILD, require: env.INPUT_REQUIRE, recoverDraft: env['INPUT_RECOVER-DRAFT'] === 'true' };
     const result = await reviewGate(target, async url => {
       const response = await fetch(url, { headers: { Authorization: `Bearer ${token()}` },
         signal: AbortSignal.timeout(30000), redirect: 'error' });

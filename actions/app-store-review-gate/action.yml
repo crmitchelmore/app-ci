@@ -16,6 +16,9 @@ inputs:
   require:
     description: preflight, submitted or approved
     required: true
+  recover-draft:
+    description: Permit one stale editable draft or a corrected build after the owner has reviewed the rejection
+    default: 'false'
 outputs:
   stage:
     description: editable, submitted, approved or released

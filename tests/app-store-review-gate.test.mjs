@@ -40,3 +40,14 @@ test('a rejection or ambiguous identity cannot pass preflight', async () => {
   await assert.rejects(reviewGate(candidate, lookup([{ data: Array(2).fill(row('2.0', 'READY_FOR_REVIEW')) }])), /Ambiguous/);
   await assert.rejects(reviewGate(candidate, lookup([{ data: [], links: { next: 'https://example.com' } }])), /pagination/);
 });
+test('explicit correction requires one draft and never resends its rejected build', async () => {
+  const next = { ...candidate, recoverDraft: true };
+  assert.equal((await reviewGate(next, lookup([{ data: [row('1.0', 'PREPARE_FOR_SUBMISSION')] }]))).stage, 'editable');
+  for (const state of ['REJECTED', 'METADATA_REJECTED', 'INVALID_BINARY', 'DEVELOPER_REJECTED']) {
+    const page = () => [{ data: [row('2.0', state)] }];
+    assert.equal((await reviewGate(next, lookup(page(), '11'))).stage, 'editable');
+    await assert.rejects(reviewGate(next, lookup(page(), '12')), /different corrected build/);
+    await assert.rejects(reviewGate({ ...next, require: 'submitted' }, lookup(page(), '11')), new RegExp(state));
+  }
+  await assert.rejects(reviewGate(next, lookup([{ data: [row('1.0', 'PREPARE_FOR_SUBMISSION'), row('1.1', 'IN_REVIEW')] }])), /blocked/);
+});
