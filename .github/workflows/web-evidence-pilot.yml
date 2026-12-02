@@ -1,5 +1,7 @@
 name: Web evidence pilot
 on:
+  schedule:
+    - cron: '17 * * * *'
   pull_request:
     paths:
       - '.github/workflows/web-evidence-pilot.yml'
@@ -20,29 +22,40 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Resolve the current Tally main commit
+        id: snapshot
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha="$(gh api repos/crmitchelmore/tally/branches/main --jq .commit.sha)"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - name: Read existing Tally web results
         id: evidence
         uses: ./actions/web-alpha-evidence
         with:
           repository: crmitchelmore/tally
           branch: main
-          candidate: ${{ inputs.candidate || '4b569296840e3055af0f45923d172b248ebfecf6' }}
+          candidate: ${{ steps.snapshot.outputs.sha || inputs.candidate || '4b569296840e3055af0f45923d172b248ebfecf6' }}
           checks: '[{"workflow":"ci.yml","jobs":["web"]},{"workflow":"e2e.yml","jobs":["Web E2E (Playwright)"]}]'
           device-checks: '["Sign in and record a tally on physical iOS Safari and Android Chrome"]'
       - name: Verify and record the CI-only receipt
         env:
           RECEIPT: ${{ steps.evidence.outputs.receipt }}
+          EVENT: ${{ github.event_name }}
         run: |
           node --input-type=module <<'JS'
           import { appendFileSync } from 'node:fs';
           import assert from 'node:assert/strict';
           const r = JSON.parse(process.env.RECEIPT);
-          assert.equal(r.status, 'ci-verified');
+          if (process.env.EVENT === 'pull_request') assert.equal(r.status, 'ci-verified');
+          assert.ok(['pending-ci', 'ci-verified'].includes(r.status));
           assert.equal(r.publisher, null);
           assert.equal(r.artifact, null);
-          const jobs = r.ci.flatMap(c => c.jobs.map(j => '- [' + j.name + '](' + j.url + ')'));
+          const jobs = r.ci.flatMap(c => (c.jobs ?? []).map(j => '- [' + j.name + '](' + j.url + ')'));
           appendFileSync(process.env.GITHUB_STEP_SUMMARY,
-            ['Verified Tally web CI for `' + r.commit + '`.', '', ...jobs, '',
+            ['Tally web CI for `' + r.commit + '` — ' + r.status, '', ...jobs, '',
              'Web artifact and Alpha publisher receipt are outstanding. Web binary signing is inapplicable.',
              ...r.remainingDeviceTests.map(t => '- Pending device test: ' + t)].join('\n'));
           JS
