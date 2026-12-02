@@ -67,7 +67,7 @@ export async function webEvidence({ repository, branch, sha, checks, devices, de
   const result = await vercel('/v13/deployments/' + deployment + '?teamId=' + team + '&withGitRepoInfo=true');
   const git = result.gitSource;
   if (result.id !== deployment || result.projectId !== project || result.ownerId !== team ||
-      result.readyState !== 'READY' || result.target !== null || result.customEnvironmentId ||
+      result.readyState !== 'READY' || result.target !== null || result.customEnvironment || result.customEnvironmentId ||
       git?.type !== 'github' || git.sha !== sha || String(git.repoId) !== String(ci[0].repositoryId)) {
     throw Error('Vercel did not verify this candidate as a ready preview for the expected project and repository');
   }
