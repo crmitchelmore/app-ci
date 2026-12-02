@@ -1,0 +1,49 @@
+name: Rehearse web production approval
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Exact reviewed main commit SHA
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: web-production-approval
+  cancel-in-progress: false
+
+# Replace this closed default in reviewed source with the vetted independent human IDs.
+env:
+  RELEASE_REVIEWER_IDS: '[]'
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: crmitchelmore/app-ci/actions/check-production-environment@d638f208090c4b1c17d4cd450775ea8f726e1888
+        with:
+          candidate: ${{ inputs.candidate }}
+          reviewer-ids: ${{ env.RELEASE_REVIEWER_IDS }}
+      - uses: crmitchelmore/app-ci/actions/web-alpha-evidence@79fbb25e0eca04eb69fe6c51ec1af9ef37fe0489
+        id: evidence
+        with:
+          candidate: ${{ inputs.candidate }}
+          checks: '[{"workflow":"ci.yml","jobs":["web"]},{"workflow":"e2e.yml","jobs":["Web E2E (Playwright)"]}]'
+          device-checks: '["Sign in and record a tally on physical iOS Safari and Android Chrome"]'
+      - name: Require completed web checks for the rehearsal
+        env:
+          RECEIPT: ${{ steps.evidence.outputs.receipt }}
+        run: node -e "if (JSON.parse(process.env.RECEIPT).status !== 'ci-verified') process.exit(1)"
+  observe-approval:
+    needs: preflight
+    environment: web-production
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: crmitchelmore/app-ci/actions/check-production-environment@d638f208090c4b1c17d4cd450775ea8f726e1888
+        with:
+          candidate: ${{ inputs.candidate }}
+          reviewer-ids: ${{ env.RELEASE_REVIEWER_IDS }}
+      - name: Record completion of the credential-free rehearsal
+        run: echo 'The native environment approval completed for this candidate.'

@@ -22,3 +22,7 @@ For the processing wait, pass the signing key as step-scoped `ASC_PRIVATE_KEY` o
 Use the same credentials for the review gate. Run the shared `apple-store-preflight` skill on source, the signed archive, and listing before promotion. Its policy scan does not replace testing the reviewer's path or confirming privacy answers. Bind owner approval to a specific production identity, version and build, never “latest”. Run the review gate with `require: preflight` immediately before any submission write and write only if its `stage` output is `editable`. After submission, run it with `require: submitted`; later use `require: approved` for the acceptance check. A readback can lag; repeat the read, not the submission. A rejection or another active version needs reconciliation, not automatic withdrawal, replacement or a fabricated approval.
 
 An owner-approved correction workflow may opt into `recover-draft: 'true'` on preflight only. This allows reusing one stale draft, or a rejected record whose previous attached build is demonstrably different from the candidate. It never allows an occupied review slot, an ambiguous set of drafts or resubmission of the same rejected build. Handle metadata-only corrections needing the same binary with the reviewer in App Store Connect.
+
+## Web Alpha verification and production promotion
+
+The [web release contract](docs/web-release-evidence.md) describes the read-only evidence action, the production environment preflight and the Tally web pilot.
