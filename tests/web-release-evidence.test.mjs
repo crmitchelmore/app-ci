@@ -41,7 +41,12 @@ test('refuses unrelated runs, stale attempts, skipped jobs and incomplete or amb
 });
 
 test('verifies only a ready preview bound to this provider, repository, project and SHA', async () => {
-  const r = await webEvidence(target, github(), async () => preview);
+  const r = await webEvidence(target, github(), async path => {
+    const url = new URL(path, 'https://api.vercel.com');
+    assert.equal(url.pathname, '/v13/deployments/' + preview.id);
+    assert.equal(url.searchParams.get('teamId'), preview.ownerId);
+    return url.searchParams.get('withGitRepoInfo') === 'true' ? preview : {...preview, gitSource: undefined};
+  });
   assert.equal(r.artifact.id, preview.id);
   assert.equal(r.status, 'preview-verified');
   for (const changes of [{target:'production'},{readyState:'BUILDING'},{id:'dpl_other'},{projectId:'prj_other'},
