@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: crmitchelmore/app-ci/actions/check-production-environment@79fbb25e0eca04eb69fe6c51ec1af9ef37fe0489
+      - uses: crmitchelmore/app-ci/actions/check-production-environment@d638f208090c4b1c17d4cd450775ea8f726e1888
         with:
           candidate: ${{ inputs.candidate }}
           reviewer-ids: ${{ env.RELEASE_REVIEWER_IDS }}
@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: crmitchelmore/app-ci/actions/check-production-environment@79fbb25e0eca04eb69fe6c51ec1af9ef37fe0489
+      - uses: crmitchelmore/app-ci/actions/check-production-environment@d638f208090c4b1c17d4cd450775ea8f726e1888
         with:
           candidate: ${{ inputs.candidate }}
           reviewer-ids: ${{ env.RELEASE_REVIEWER_IDS }}
