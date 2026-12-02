@@ -64,10 +64,10 @@ export async function webEvidence({ repository, branch, sha, checks, devices, de
   if (!deployment) return receipt;
   if (!/^dpl_[a-zA-Z0-9]+$/.test(deployment) || !/^team_[a-zA-Z0-9]+$/.test(team ?? '') ||
       !/^prj_[a-zA-Z0-9]+$/.test(project ?? '')) throw Error('Expected immutable Vercel deployment, team and project IDs');
-  const result = await vercel('/v13/deployments/' + deployment + '?teamId=' + team);
+  const result = await vercel('/v13/deployments/' + deployment + '?teamId=' + team + '&withGitRepoInfo=true');
   const git = result.gitSource;
   if (result.id !== deployment || result.projectId !== project || result.ownerId !== team ||
-      result.readyState !== 'READY' || result.target !== null || result.customEnvironmentId ||
+      result.readyState !== 'READY' || result.target !== null || result.customEnvironment || result.customEnvironmentId ||
       git?.type !== 'github' || git.sha !== sha || String(git.repoId) !== String(ci[0].repositoryId)) {
     throw Error('Vercel did not verify this candidate as a ready preview for the expected project and repository');
   }
