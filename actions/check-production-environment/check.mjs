@@ -11,10 +11,10 @@ export async function checkProduction({ repository, event, ref, sha, candidate, 
     throw Error('Expected vetted human reviewer IDs in trusted workflow configuration');
   }
   const base = '/repos/' + repository;
-  const envPath = base + '/environments/production';
+  const envPath = base + '/environments/web-production';
   const [environment, branch] = await Promise.all([get(envPath), get(base + '/branches/main')]);
   if (branch.name !== 'main' || branch.protected !== true || branch.commit?.sha !== candidate) throw Error('Protected main must still match the candidate');
-  if (environment.name !== 'production' || environment.can_admins_bypass !== false) throw Error('Production must disallow administrator bypass');
+  if (environment.name !== 'web-production' || environment.can_admins_bypass !== false) throw Error('Production must disallow administrator bypass');
   const rules = environment.protection_rules;
   if (!Array.isArray(rules)) throw Error('Missing environment protections');
   const reviewers = rules.filter(rule => rule.type === 'required_reviewers');

@@ -54,13 +54,13 @@ test('verifies only a ready preview bound to this provider, repository, project 
 const promotion = { repository:repo,event:'workflow_dispatch',ref:'refs/heads/main',sha,candidate:sha,reviewerIds:[42] };
 const reviewer = {type:'User',reviewer:{type:'User',id:42}};
 const rule = {type:'required_reviewers',prevent_self_review:true,reviewers:[reviewer]};
-const env = {name:'production',can_admins_bypass:false,protection_rules:[rule],
+const env = {name:'web-production',can_admins_bypass:false,protection_rules:[rule],
   deployment_branch_policy:{protected_branches:false,custom_branch_policies:true}};
 const branch = {name:'main',protected:true,commit:{sha}};
 const policies = {total_count:1,branch_policies:[{type:'branch',name:'main'}]};
 function settings(e = env, p = policies, b = branch) {
   return async path => {
-    if (path.endsWith('/environments/production')) return e;
+    if (path.endsWith('/environments/web-production')) return e;
     if (path.endsWith('/branches/main')) return b;
     if (path.includes('/deployment-branch-policies?')) return p;
     throw Error('Unexpected request');

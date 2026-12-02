@@ -37,7 +37,7 @@ jobs:
         run: node -e "if (JSON.parse(process.env.RECEIPT).status !== 'ci-verified') process.exit(1)"
   observe-approval:
     needs: preflight
-    environment: production
+    environment: web-production
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
