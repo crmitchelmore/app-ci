@@ -25,7 +25,7 @@ jobs:
         with:
           candidate: ${{ inputs.candidate }}
           reviewer-ids: ${{ env.RELEASE_REVIEWER_IDS }}
-      - uses: crmitchelmore/app-ci/actions/web-alpha-evidence@79fbb25e0eca04eb69fe6c51ec1af9ef37fe0489
+      - uses: crmitchelmore/app-ci/actions/web-alpha-evidence@fba105277405bc217d1fb3b77a4a82bf291182e4
         id: evidence
         with:
           candidate: ${{ inputs.candidate }}
