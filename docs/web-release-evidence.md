@@ -31,3 +31,5 @@ The reviewed application owner configures a separate, explicitly dispatched prom
 5. Rehearse with an empty credential-free job under that same environment. Observe GitHub hold it for approval, reject an unauthorized attempt, and exercise the native rejection or approval path without publishing. Verify both providers' alternate release paths before enabling live jobs.
 
 Existing Apple preflight, store review, submission and exact-build readback continue to apply to native callers. The web receipt conveys no Apple review decision.
+
+The [automatic Tally caller](../examples/tally-web/alpha-verification.yml) and [credential-free promotion rehearsal](../examples/tally-web/production-rehearsal.yml) are installable examples outside the workflow directory. The rehearsal starts closed with an empty reviewer list. The application owner reviews the immutable action pins, replaces the empty list with vetted reviewer IDs and installs the examples through their normal PR process. Keep publisher credentials out of the rehearsal.
