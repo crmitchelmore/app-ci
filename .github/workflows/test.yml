@@ -6,6 +6,10 @@ on:
 permissions:
   contents: read
 jobs:
+  release-evidence:
+    uses: ./.github/workflows/node-test.yml
+    with:
+      test-file: tests/web-release-evidence.test.mjs
   review:
     uses: ./.github/workflows/node-test.yml
     with:

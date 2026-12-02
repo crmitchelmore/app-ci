@@ -1,0 +1,33 @@
+name: Verify web Alpha evidence
+description: Read the exact candidate's CI jobs and optional existing Vercel preview.
+inputs:
+  repository:
+    description: GitHub owner/repository
+    default: ${{ github.repository }}
+  candidate:
+    description: Full commit SHA from the trusted caller
+    required: true
+  branch:
+    description: Trusted source branch
+    default: main
+  checks:
+    description: JSON array of required workflow filenames and exact job names
+    required: true
+  device-checks:
+    description: JSON list of outstanding real-device checks for this candidate
+    required: true
+  vercel-deployment-id:
+    description: Existing preview deployment ID to verify
+  vercel-team-id:
+    description: Expected Vercel team ID from trusted caller configuration
+  vercel-project-id:
+    description: Expected Vercel project ID from trusted caller configuration
+  github-token:
+    description: Read-only GitHub Actions access
+    default: ${{ github.token }}
+outputs:
+  receipt:
+    description: Versioned web Alpha evidence JSON
+runs:
+  using: node24
+  main: verify.mjs

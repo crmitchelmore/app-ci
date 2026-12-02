@@ -1,0 +1,15 @@
+name: Check production environment
+description: Verify protections before entering the caller-owned production environment.
+inputs:
+  candidate:
+    description: Full SHA explicitly selected for promotion on main
+    required: true
+  reviewer-ids:
+    description: Trusted JSON list of vetted independent human GitHub account IDs
+    required: true
+  github-token:
+    description: GitHub token with read access to environment and branch settings
+    default: ${{ github.token }}
+runs:
+  using: node24
+  main: check.mjs
